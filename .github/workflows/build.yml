@@ -12,8 +12,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.12'
-      - run: gradle build --stacktrace
+      - name: Unzip and build
+        run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -o "$z"; done
+          f=$(find . -name settings.gradle | head -n 1)
+          [ -n "$f" ] || { echo "settings.gradle not found"; ls -R; exit 1; }
+          cd "$(dirname "$f")"
+          gradle build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: jackhammer-mod
-          path: build/libs/*.jar
+          path: '**/build/libs/*.jar'
